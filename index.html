@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CBT SAHABAT - SDN GONDANG 1</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f5ff',
+                            100: '#e0ebff',
+                            500: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#0f294a',
+                            dark: '#0a192f'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        html, body {
+            height: 100%;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0f294a;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(30, 64, 175, 0.2) 0px, transparent 50%);
+            min-height: 100vh;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Glassmorphism styling */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .custom-radio input[type="radio"]:checked + label,
+        .custom-radio input[type="checkbox"]:checked + label {
+            border-color: #2563eb;
+            background-color: #eff6ff;
+            color: #1e40af;
+            font-weight: 600;
+        }
+
+        .custom-radio input[type="radio"]:checked + label .option-badge,
+        .custom-radio input[type="checkbox"]:checked + label .option-badge {
+            background-color: #2563eb;
+            color: white;
+            border-color: #2563eb;
+        }
+
+        /* Formatting Pecahan Vertikal / Bertumpuk */
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            vertical-align: middle;
+            text-align: center;
+            padding: 0 4px;
+            font-size: 0.95em;
+            line-height: 1.1;
+            position: relative;
+            top: -1px;
+        }
+        .frac .top {
+            border-bottom: 1.5px solid currentColor;
+            padding: 0 2px 1px 2px;
+            display: block;
+            font-weight: 700;
+        }
+        .frac .bottom {
+            padding: 1px 2px 0 2px;
+            display: block;
+            font-weight: 700;
+        }
+        .mixed-frac {
+            display: inline-flex;
+            align-items: center;
+            vertical-align: middle;
+            gap: 2px;
+        }
+
+        .passage-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid #2563eb;
+            border-radius: 1rem;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1rem;
+            color: #334155;
+            font-size: 0.95rem;
+            line-height: 1.75;
+        }
+        .poem-box {
+            font-style: italic;
+            text-align: center;
+            border-left-color: #d97706;
+        }
+        .poem-box p {
+            font-style: normal;
+        }
+        .benar-salah-table th,
+        .benar-salah-table td {
+            border: 1px solid #e2e8f0;
+        }
+
+        #exam-view {
+            font-family: 'Inter', sans-serif;
+            background-color: #eef2f6;
+            user-select: none;
+        }
+        .font-size-small { font-size: 13px; }
+        .font-size-normal { font-size: 15px; }
+        .font-size-large { font-size: 18px; }
+        .font-size-small .stimulus-title { font-size: 16px; }
+        .font-size-normal .stimulus-title { font-size: 18px; }
+        .font-size-large .stimulus-title { font-size: 21px; }
+
+        .cbt-option {
+            transition: all 0.15s ease-in-out;
+        }
+        .cbt-option:hover {
+            background-color: #f0fdf4;
+            border-color: #86efac;
+        }
+        .cbt-option:has(input:checked),
+        .cbt-option.selected {
+            background-color: #f0fdf4;
+            border-color: #22c55e;
+        }
+
+        #left-stimulus-content {
+            line-height: 1.75;
+            color: #334155;
+        }
+        #left-stimulus-content .passage-box {
+            background: transparent;
+            border: none;
+            padding: 0;
+            margin: 0;
+            border-radius: 0;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col justify-between min-h-screen">
+
+    <div id="app" class="w-full flex-grow flex flex-col items-center justify-center p-2 sm:p-4 md:p-6 min-h-screen">
+        
+        <!-- PORTAL LOGIN VIEW -->
+        <div id="portal-view" class="w-full max-w-xl my-auto transition-all duration-300">
+            <div class="glass-card rounded-3xl p-6 sm:p-8 border border-white/40 shadow-2xl relative overflow-hidden">
+                <!-- Decorative Top Border Accent -->
+                <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-blue-600 via-indigo-500 to-sky-400"></div>
+
+                <!-- Header Logo and Titles -->
+                <div class="text-center mb-6 pt-2">
+                    <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-tr from-blue-100 via-white to-sky-100 p-1 shadow-md mb-3 border border-blue-200">
+                        <div class="w-full h-full rounded-full bg-white flex items-center justify-center border border-slate-200 overflow-hidden relative p-1">
+                            <!-- Logo SDN Gondang 1 -->
+                            <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiUAgnz3M-C0b4aP4NCccOVpRTBjimetBgZhyphenhyphenkGcMIcG3YY7RhacnjOZFFonylLQGbQ0LQHR7n4cOk7XN8mDb9YmRrXgJi5q7yZCEEKpQ4CYuB9WaZLCNw35_qVPvcRTizOMvZXsYVqmAOSfxDv9bUmpB9z_-2G3ecR_C1CONgsQ5-5U5NA2B9rpU4zfJnZ/w200-h200/sdn%20gng%201.png" 
+                                 alt="Logo SDN Gondang 1" 
+                                 class="w-full h-full object-contain"
+                                 onerror="this.onerror=null; this.src='https://placehold.co/200x200/1e3a8a/ffffff?text=SDN+GONDANG+1';">
+                        </div>
+                    </div>
+                    <p class="text-xs font-bold tracking-widest text-slate-500 uppercase mb-1">SELAMAT DATANG DI PORTAL</p>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-brand-900 tracking-tight">CBT SAHABAT</h1>
+                    <p class="text-xs sm:text-sm font-semibold text-slate-600 mt-1">Sistem Asesmen Hasil Amanah Berprestasi Akurat &amp; Terpercaya</p>
+                    <h2 class="text-lg font-bold text-slate-700 mt-0.5">SDN GONDANG 1</h2>
+                    <p class="text-sm font-extrabold tracking-wider text-blue-700 mt-1">LATIHAN SOAL TKA</p>
+                    <div class="w-20 h-1 bg-gradient-to-r from-amber-400 to-amber-500 mx-auto mt-2 rounded-full"></div>
+                </div>
+
+                <form id="loginForm" onsubmit="handleStartExam(event)" class="space-y-4">
+                    
+                    <!-- Input Nama Lengkap -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5" for="nama">
+                            NAMA LENGKAP
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                <i class="fa-solid fa-user text-sm"></i>
+                            </div>
+                            <input type="text" id="nama" required placeholder="Masukkan nama lengkap Anda" 
+                                class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white outline-none transition-all placeholder:text-slate-400">
+                        </div>
+                    </div>
+
+                    <!-- Kelas & No Absen Row -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Select Kelas -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5" for="kelas">
+                                KELAS
+                            </label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                    <i class="fa-solid fa-school text-sm"></i>
+                                </div>
+                                <select id="kelas" required class="w-full pl-10 pr-8 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white outline-none transition-all appearance-none">
+                                    <option value="" disabled>Pilih kelas</option>
+                                    <option value="Kelas 1 A">Kelas 1 A</option>
+                                    <option value="Kelas 1 B">Kelas 1 B</option>
+                                    <option value="Kelas 2 A">Kelas 2 A</option>
+                                    <option value="Kelas 2 B">Kelas 2 B</option>
+                                    <option value="Kelas 3 A">Kelas 3 A</option>
+                                    <option value="Kelas 3 B">Kelas 3 B</option>
+                                    <option value="Kelas 4 A" selected>Kelas 4 A</option>
+                                    <option value="Kelas 4 B">Kelas 4 B</option>
+                                    <option value="Kelas 5 A">Kelas 5 A</option>
+                                    <option value="Kelas 5 B">Kelas 5 B</option>
+                                    <option value="Kelas 6 A">Kelas 6 A</option>
+                                    <option value="Kelas 6 B">Kelas 6 B</option>
+                                </select>
+                                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-400">
+                                    <i class="fa-solid fa-chevron-down text-xs"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Input No Absen -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5" for="noAbsen">
+                                NO ABSEN
+                            </label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                    <i class="fa-solid fa-list-ol text-sm"></i>
+                                </div>
+                                <input type="number" id="noAbsen" required min="1" max="50" placeholder="Contoh: 07" 
+                                    class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white outline-none transition-all placeholder:text-slate-400">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Input Tanggal Lahir -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5" for="tanggalLahir">
+                            TANGGAL LAHIR
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                <i class="fa-solid fa-calendar-days text-sm"></i>
+                            </div>
+                            <input type="date" id="tanggalLahir" required 
+                                class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white outline-none transition-all text-slate-700">
+                        </div>
+                    </div>
+
+                    <!-- Input Mata Pelajaran -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5" for="mapel">
+                            MATA PELAJARAN
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                <i class="fa-solid fa-book-open text-sm"></i>
+                            </div>
+                            <select id="mapel" required
+                                class="w-full pl-10 pr-8 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white outline-none transition-all appearance-none">
+                                <option value="" disabled>Pilih mata pelajaran</option>
+                                <option value="Matematika" selected>Matematika</option>
+                            </select>
+                            <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-400">
+                                <i class="fa-solid fa-chevron-down text-xs"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="pt-3">
+                        <button type="submit" class="w-full py-3.5 px-6 bg-gradient-to-r from-brand-900 to-blue-800 hover:from-blue-900 hover:to-brand-900 text-white font-bold rounded-xl shadow-lg hover:shadow-xl hover:scale-[1.01] active:scale-[0.99] transition-all duration-200 flex items-center justify-center space-x-2 text-base tracking-wide">
+                            <span>MULAI UJIAN</span>
+                            <i class="fa-solid fa-circle-play text-amber-400 ml-1 text-lg"></i>
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        
+            <div class="flex flex-wrap items-center justify-center gap-3 mt-4">
+                <a href="https://docs.google.com/spreadsheets/d/1PQwqWeL1P3baRSsdaHRqlJnafvf2to67PEMoXNUz4Ao/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 bg-slate-800/90 hover:bg-slate-800 text-amber-400 text-xs font-bold rounded-xl border border-slate-700/80 backdrop-blur transition-all shadow-md">
+                    <i class="fa-solid fa-file-excel text-emerald-400 text-sm"></i>
+                    <span>Buka Rekap Nilai (Google Sheets)</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                </a>
+                <button onclick="openScriptModal()" class="inline-flex items-center gap-1.5 px-3 py-2 bg-slate-800/60 hover:bg-slate-800 text-slate-300 hover:text-white text-xs font-semibold rounded-xl border border-slate-700/60 backdrop-blur transition-all" title="Atur Web App URL Google Apps Script">
+                    <i class="fa-solid fa-gear text-amber-400"></i>
+                    <span id="script-status-badge">Script URL: Terhubung ✓</span>
+                </button>
+            </div>
+
+            <p class="text-center text-xs text-slate-300 mt-3 font-medium opacity-80">
+                &copy; 2026 CBT Sahabat SDN Gondang 1. All Rights Reserved.
+            </p>
+        </div>
+
+        <!-- MODAL PENGATURAN SCRIPT URL -->
+        <div id="script-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-slate-100 text-slate-800 relative">
+                <button onclick="closeScriptModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center font-bold">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl font-bold">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">Pengaturan Auto-Save Spreadsheet</h3>
+                        <p class="text-xs text-slate-500">Hubungkan CBT dengan Google Sheets Anda</p>
+                    </div>
+                </div>
+
+                <!-- Visual Status Indicator -->
+                <div id="modal-status-box" class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-center gap-2 mb-4 font-semibold">
+                    <i id="modal-status-icon" class="fa-solid fa-circle-check text-emerald-600 text-base"></i>
+                    <span id="modal-status-text">Status: Web App URL Tersimpan &amp; Siap Digunakan!</span>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1" for="input-script-url">
+                            Google Apps Script Web App URL:
+                        </label>
+                        <input type="url" id="input-script-url" placeholder="https://script.google.com/macros/s/.../exec" 
+                            class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+
+                    <!-- Guidance Accordion -->
+                    <details class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600">
+                        <summary class="font-bold text-blue-700 cursor-pointer flex items-center justify-between">
+                            <span><i class="fa-solid fa-code text-xs mr-1"></i> Kode Google Apps Script (Copy &amp; Paste)</span>
+                            <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                        </summary>
+                        <div class="mt-2 space-y-2 text-[11px] font-mono bg-slate-900 text-slate-200 p-3 rounded-lg overflow-x-auto">
+<pre>const ACCESS_KEY = 'CBT_OPEN_SUBJECTS';
+const SPREADSHEET_ID = '1PQwqWeL1P3baRSsdaHRqlJnafvf2to67PEMoXNUz4Ao';
+const ALLOWED_SUBJECTS = ['Bahasa Indonesia', 'Matematika'];
+
+function doGet(e) {
+  const callback = ((e && e.parameter && e.parameter.callback) || '')
+    .replace(/[^a-zA-Z0-9_.$]/g, '');
+
+  const saved = PropertiesService
+    .getScriptProperties()
+    .getProperty(ACCESS_KEY);
+
+  let subjects = ALLOWED_SUBJECTS;
+
+  if (saved) {
+    try {
+      const parsed = JSON.parse(saved);
+      subjects = Array.isArray(parsed)
+        ? parsed.filter(subject => ALLOWED_SUBJECTS.includes(subject))
+        : [];
+    } catch (error) {
+      subjects = [];
+    }
+  }
+
+  const result = JSON.stringify({
+    subjects: subjects,
+    configured: Boolean(saved)
+  });
+
+  if (callback) {
+    return ContentService
+      .createTextOutput(callback + '(' + result + ');')
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+
+  return ContentService
+    .createTextOutput(result)
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  try {
+    const data = JSON.parse(
+      e && e.postData && e.postData.contents
+        ? e.postData.contents
+        : '{}'
+    );
+
+    if (data.action === 'saveAccess') {
+      const subjects = Array.isArray(data.subjects)
+        ? data.subjects.filter(subject => ALLOWED_SUBJECTS.includes(subject))
+        : [];
+
+      PropertiesService
+        .getScriptProperties()
+        .setProperty(ACCESS_KEY, JSON.stringify(subjects));
+
+      return ContentService.createTextOutput('Access saved');
+    }
+
+    const sheet = SpreadsheetApp
+      .openById(SPREADSHEET_ID)
+      .getSheets()[0];
+
+    sheet.appendRow([
+      data.waktuSelesai || '',
+      data.nama || '',
+      data.kelas || '',
+      data.noAbsen || '',
+      data.tanggalLahir || '',
+      data.mapel || '',
+      data.nilai ?? '',
+      data.ringkasan || ''
+    ]);
+
+    return ContentService.createTextOutput('Success');
+  } catch (error) {
+    return ContentService.createTextOutput('Error: ' + error.message);
+  }
+}</pre>
+                        </div>
+                        <p class="mt-2 text-[11px] text-slate-500">
+                            *Deploy kode sebagai Web App dengan <b>Execute as: Me</b> dan <b>Who has access: Anyone</b>.
+                        </p>
+                    </details>
+
+                    <div class="flex gap-2 pt-2">
+                        <button onclick="saveScriptUrl()" class="flex-1 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            <span>Simpan Web App URL</span>
+                        </button>
+                        <button onclick="clearScriptUrl()" class="px-4 py-3 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs rounded-xl transition-all">
+                            Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Peringatan Berpindah Tab -->
+        <div id="tab-warning-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm hidden z-[60] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="tab-warning-title" aria-describedby="tab-warning-message">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-white/60 text-center">
+                <div id="tab-warning-icon-wrap" class="w-16 h-16 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-3xl mx-auto mb-4">
+                    <i id="tab-warning-icon" class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <p id="tab-warning-count" class="text-xs font-extrabold uppercase tracking-widest text-amber-600 mb-2">Peringatan 1 dari 2</p>
+                <h3 id="tab-warning-title" class="text-xl font-extrabold text-slate-900 mb-2">Jangan Berpindah Tab</h3>
+                <p id="tab-warning-message" class="text-sm leading-relaxed text-slate-600 mb-6">Anda meninggalkan halaman ujian. Tetap berada di halaman ujian agar pengerjaan dapat berlangsung dengan tertib.</p>
+                <button id="tab-warning-button" onclick="closeTabWarningModal()" class="w-full py-3 bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm rounded-xl shadow-md transition-all">Saya Mengerti</button>
+            </div>
+        </div>
+
+        <!-- Modal Konfirmasi Selesai Ujian -->
+        <div id="finish-confirm-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-slate-100 text-slate-800 relative text-center">
+                <div class="w-16 h-16 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-3xl font-bold mx-auto mb-4">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <h3 class="text-xl font-bold text-slate-900 mb-2">Konfirmasi Selesai Ujian</h3>
+                <p class="text-xs text-slate-600 mb-4" id="finish-modal-warning-text">Apakah Anda yakin ingin menyelesaikan ujian ini?</p>
+
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-left space-y-2 text-xs font-semibold mb-6">
+                    <div class="flex justify-between text-slate-700">
+                        <span><i class="fa-solid fa-circle-check text-emerald-500 mr-1.5"></i>Sudah Dijawab:</span>
+                        <span id="finish-stat-answered" class="font-bold text-slate-900">0 Soal</span>
+                    </div>
+                    <div class="flex justify-between text-slate-700">
+                        <span><i class="fa-solid fa-circle-xmark text-rose-500 mr-1.5"></i>Belum Dijawab:</span>
+                        <span id="finish-stat-unanswered" class="font-bold text-rose-600">0 Soal</span>
+                    </div>
+                    <div class="flex justify-between text-slate-700">
+                        <span><i class="fa-solid fa-square-check text-amber-500 mr-1.5"></i>Ragu-Ragu:</span>
+                        <span id="finish-stat-doubtful" class="font-bold text-amber-600">0 Soal</span>
+                    </div>
+                </div>
+
+                <div class="flex gap-3">
+                    <button onclick="closeFinishModal()" class="flex-1 py-3 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm rounded-xl transition-all">
+                        Batal
+                    </button>
+                    <button onclick="executeSubmitExam()" class="flex-1 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span>Ya, Selesai</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Informasi Soal -->
+        <div id="info-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-slate-100 text-slate-800 relative">
+                <button onclick="closeInfoModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center font-bold">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-circle-info"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900">Petunjuk Pengerjaan</h3>
+                </div>
+                <ul class="text-xs sm:text-sm text-slate-600 space-y-2 list-disc pl-5 leading-relaxed">
+                    <li>Bacalah teks stimulus di sebelah kiri dengan teliti sebelum menjawab pertanyaan.</li>
+                    <li>Soal <b>Pilihan Ganda</b>: pilih satu jawaban. Soal <b>Benar/Salah</b>: tentukan Benar atau Salah pada setiap pernyataan. Soal <b>Pilihan Ganda Kompleks</b>: pilih semua pernyataan yang benar.</li>
+                    <li>Gunakan tombol <b>Ragu-Ragu</b> jika Anda belum yakin dengan jawaban Anda.</li>
+                    <li>Tekan <b>Daftar Soal</b> untuk melihat nomor soal yang sudah atau belum dijawab.</li>
+                    <li>Klik <b>Selesai</b> pada soal terakhir jika seluruh jawaban sudah diperiksa.</li>
+                </ul>
+                <button onclick="closeInfoModal()" class="w-full mt-5 py-2.5 bg-sky-500 hover:bg-sky-600 text-white font-bold text-sm rounded-xl transition">
+                    Mengerti
+                </button>
+            </div>
+        </div>
+
+        <!-- Modal Daftar Soal (Grid) -->
+        <div id="grid-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-slate-100 text-slate-800 relative">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-slate-900"><i class="fa-solid fa-table-cells text-blue-600 mr-2"></i>Daftar Nomor Soal</h3>
+                    <button onclick="toggleGridModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center font-bold">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div id="question-grid" class="grid grid-cols-5 gap-2.5 mb-5"></div>
+                <div class="flex flex-wrap items-center justify-center gap-4 text-xs text-slate-600 border-t border-slate-100 pt-3">
+                    <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-emerald-500 inline-block"></span> Dijawab</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-amber-400 inline-block"></span> Ragu-ragu</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-slate-200 inline-block"></span> Belum</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- EXAM VIEW -->
+        <div id="exam-view" class="hidden fixed inset-0 z-40 flex flex-col bg-[#eef2f6] text-gray-800">
+            <header class="bg-white border-b border-gray-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-sm shrink-0">
+                <div class="flex items-center space-x-4 sm:space-x-6">
+                    <h1 id="question-header-title" class="text-lg sm:text-xl font-bold text-gray-800">Soal nomor 1</h1>
+                    <div class="flex items-center space-x-2 text-sm text-gray-600 bg-gray-50 px-3 py-1 rounded-full border border-gray-200">
+                        <span class="mr-1 text-xs font-semibold hidden sm:inline">Ukuran font soal:</span>
+                        <button type="button" onclick="setFontSize('small')" id="btn-font-s" class="hover:text-blue-600 px-1 font-semibold transition">A</button>
+                        <button type="button" onclick="setFontSize('normal')" id="btn-font-m" class="hover:text-blue-600 px-1 font-bold text-base transition text-blue-600">A</button>
+                        <button type="button" onclick="setFontSize('large')" id="btn-font-l" class="hover:text-blue-600 px-1 font-extrabold text-lg transition">A</button>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-2 sm:space-x-3">
+                    <div class="hidden lg:block text-right mr-1">
+                        <div id="subject-title" class="text-sm font-bold text-gray-800">Matematika</div>
+                        <div id="exam-student-name" class="text-[11px] text-gray-500 truncate max-w-[240px]">Nama Siswa</div>
+                    </div>
+
+                    <button type="button" onclick="openInfoModal()" class="bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold px-3 py-2 rounded-full uppercase tracking-wider shadow-sm transition flex items-center">
+                        <i class="fa-solid fa-circle-info mr-1.5"></i>
+                        <span class="hidden sm:inline">Informasi Soal</span>
+                    </button>
+
+                    <div class="bg-blue-600 text-white text-xs font-semibold px-3 py-2 rounded-full shadow-sm flex items-center">
+                        <span class="mr-1 opacity-80 hidden sm:inline">Sisa Waktu:</span>
+                        <i class="fa-solid fa-clock sm:hidden mr-1"></i>
+                        <span id="timer" class="font-mono font-bold tracking-wider">01:00:00</span>
+                    </div>
+
+                    <button type="button" onclick="toggleGridModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-2 rounded-full shadow-sm transition flex items-center">
+                        <span class="hidden sm:inline">Daftar Soal</span>
+                        <i class="fa-solid fa-table-cells sm:ml-1.5"></i>
+                    </button>
+                </div>
+            </header>
+
+            <main id="cbt-container" class="flex-1 overflow-hidden p-3 md:p-4 font-size-normal">
+                <div class="h-full max-w-7xl mx-auto flex flex-col md:flex-row gap-4">
+                    <section class="w-full md:w-1/2 bg-white rounded-xl border border-gray-200 shadow-sm flex flex-col overflow-hidden h-1/2 md:h-full">
+                        <div class="bg-gray-50 border-b border-gray-100 px-4 py-2.5 flex items-center justify-between">
+                            <span class="text-xs font-bold text-gray-500 uppercase tracking-wider"><i class="fa-solid fa-file-lines mr-1.5"></i> Stimulus / Teks Bacaan</span>
+                            <span class="text-xs text-gray-400">Scroll untuk membaca</span>
+                        </div>
+                        <div id="left-stimulus-content" class="p-4 md:p-6 overflow-y-auto space-y-4 flex-1"></div>
+                    </section>
+
+                    <section class="w-full md:w-1/2 bg-white rounded-xl border border-gray-200 shadow-sm flex flex-col overflow-hidden h-1/2 md:h-full">
+                        <div class="bg-gray-50 border-b border-gray-100 px-4 py-2.5 flex items-center justify-between">
+                            <span class="text-xs font-bold text-gray-500 uppercase tracking-wider"><i class="fa-solid fa-circle-question mr-1.5"></i> Pertanyaan</span>
+                            <span id="question-type-badge" class="text-xs font-semibold px-2 py-0.5 rounded bg-blue-50 text-blue-600 border border-blue-200">Pilihan Ganda</span>
+                        </div>
+                        <div class="p-4 md:p-6 overflow-y-auto flex-1">
+                            <div id="question-text" class="font-medium text-gray-800 leading-relaxed mb-4"></div>
+                            <div id="question-instruction" class="text-xs font-semibold text-blue-600 mb-3"></div>
+                            <div id="options-container" class="space-y-2.5"></div>
+                        </div>
+                    </section>
+                </div>
+            </main>
+
+            <footer class="bg-white border-t border-gray-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2 shadow-sm shrink-0">
+                <button type="button" id="btn-prev" onclick="prevQuestion()" class="px-4 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
+                    <i class="fa-solid fa-chevron-left"></i>
+                    <span>Sebelumnya</span>
+                </button>
+
+                <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold text-xs sm:text-sm cursor-pointer transition select-none">
+                    <input type="checkbox" id="checkbox-doubtful" onchange="toggleDoubtful()" class="w-4 h-4 accent-amber-500 rounded">
+                    <span>Ragu-Ragu</span>
+                </label>
+
+                <button type="button" id="btn-next" onclick="nextQuestion()" class="px-5 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm transition flex items-center gap-2 shadow-sm">
+                    <span>Berikutnya</span>
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </footer>
+        </div>
+
+        <!-- RESULT VIEW -->
+        <div id="result-view" class="hidden w-full max-w-lg my-auto">
+            <div class="glass-card rounded-3xl p-6 sm:p-8 border border-white/40 shadow-2xl text-center">
+                <div class="w-20 h-20 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-4xl mx-auto mb-4">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <p class="text-xs font-bold uppercase tracking-widest text-slate-500">Ujian Telah Selesai</p>
+                <h2 class="text-2xl font-extrabold text-brand-900 mt-1 mb-2">Terima Kasih!</h2>
+                <p id="result-student-info" class="text-sm text-slate-600 mb-6"></p>
+
+                <div class="bg-blue-50 border border-blue-200 rounded-2xl p-6 mb-6">
+                    <p class="text-xs font-bold uppercase text-blue-700 tracking-wider mb-1">Nilai Akhir (Preview)</p>
+                    <div id="result-score" class="text-5xl font-extrabold text-brand-900">100</div>
+                    <p id="result-detail" class="text-xs font-semibold text-slate-600 mt-2"></p>
+                    <p id="result-save-status" class="text-xs font-semibold mt-3 px-3 py-2 rounded-xl bg-white/70 border border-blue-100 text-slate-500">Menyiapkan pengiriman nilai...</p>
+                </div>
+
+                <button onclick="location.reload()" class="w-full py-3.5 bg-brand-900 hover:bg-blue-900 text-white font-bold rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span>Kembali ke Portal</span>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Bank Soal Matematika: 30 Soal (18 PG, 6 Benar/Salah, 6 PG Kompleks)
+        const F = (a, b) => `<span class="frac"><span class="top">${a}</span><span class="bottom">${b}</span></span>`;
+        const M = (w, a, b) => `<span class="mixed-frac">${w}${F(a, b)}</span>`;
+
+        const questions = [
+            // A. Pilihan Ganda (1 - 18) — Operasi Hitung Campuran
+            {
+                id: 1,
+                type: 'Pilihan Ganda',
+                stimulus: `<h3 class="stimulus-title font-bold text-slate-900 mb-2">Operasi Hitung Campuran</h3><div class="passage-box">Hitung perkalian terlebih dahulu, lalu penjumlahan dan pengurangan dari kiri ke kanan. Ubah persen, desimal, dan pecahan ke bentuk yang sama.</div>`,
+                text: `Hasil dari 150% \u2212 4 + 3 \u00d7 0,5 + ${F(3,4)} = \u2026`,
+                instruction: 'Pilih satu jawaban yang benar.',
+                options: [`A. \u2212${F(1,4)}`, `B. ${F(1,4)}`, `C. ${F(3,4)}`, `D. \u2212${F(3,4)}`],
+                correct: 0
+            },
+            {
+                id: 2,
+                type: 'Pilihan Ganda',
+                stimulus: `<h3 class="stimulus-title font-bold text-slate-900 mb-2">Operasi Hitung Campuran</h3><div class="passage-box">Hitung perkalian terlebih dahulu, lalu penjumlahan dan pengurangan dari kiri ke kanan. Ubah persen, desimal, dan pecahan ke bentuk yang sama.</div>`,
+                text: `Hasil dari 80% + 2 \u00d7 1,25 \u2212 3 + ${F(2,5)} = \u2026`,
+                instruction: 'Pilih satu jawaban yang benar.',
+                options: [`A. ${F(3,10)}`, `B. ${F(7,10)}`, `C. ${F(9,10)}`, `D. ${F(11,10)}`],
+                correct: 1
+            },
+            {
+                id: 3,
+                type: 'Pilihan Ganda',
+                stimulus: `<h3 class="stimulus-title font-bold text-slate-900 mb-2">Operasi Hitung Campuran</h3><div class="passage-box">Hitung perkalian terlebih dahulu, lalu penjumlahan dan pengurangan dari kiri ke kanan. Ubah persen, desimal, dan pecahan ke bentuk yang sama.</div>`,
+                text: `Hasil dari 125% \u2212 2 + 4 \u00d7 0,25 + ${F(1,2)} = \u2026`,
+                instruction: 'Pilih satu jawaban yang benar.',
+                options: [`A. ${F(1,4)}`, `B. ${F(1,2)}`, `C. ${F(3,4)}`, `D. ${M(1,1,4)}`],
+                correct: 2
+            },
+            {
+                id: 4,
+                type: 'Pilihan Ganda',
+                stimulus: `<h3 class="stimulus-title font-bold text-slate-900 mb-2">Operasi Hitung Campuran</h3><div class="passage-box">Hitung perkalian terlebih dahulu, lalu penjumlahan dan pengurangan dari kiri ke kanan. Ubah persen, desimal, dan pecahan ke bentuk yang sama.</div>`,
+                text: `Hasil dari 200% \u2212 5 + 4 \u00d7 0,6 + ${F(2,5)} = \u2026`,
+                instruction: 'Pilih satu jawaban yang benar.',
+                options: [`A. \u2212${F(3,5)}`, `B. \u2212${F(1,5)}`, `C. ${F(1,5)}`, `D. ${F(3,5)}`],
+                correct: 1
+            },
+            {
+                id: 5,
+                type: 'Pilihan Ganda',
+                stimulus: `<h3 class="stimulus-title font-bold text-slate-900 mb-2">Operasi Hitung Campuran</h3><div class="passage-box">Hitung perkalian terlebih dahulu, lalu penjumlahan dan pengurangan dari kiri ke kanan. Ubah persen, desimal, dan pecahan ke bentuk yang sama.</div>`,
+                text: `Hasil dari 60% + 5 \u00d7 0,4 \u2212 2 + ${F(1,3)} = \u2026`,
+                instruction: 'Pilih satu jawaban yang benar.',
+                options: [`A. ${F(8,15)}`, `B. ${F(11,15)}`, `C. ${F(13,15)}`, `D. ${F(14,15)}`],
+                correct: 3
+            },
+            {
+                id: 6,
+                type: 'Pilihan Ganda',
+                stimulus: `<h3 class="stimulus-title font-bold text-slate-900 mb-2">Operasi Hitung Campuran</h3><div class="passage-box">Hitung perkalian terlebih dahulu, lalu penjumlahan dan pengurangan dari kiri ke kanan. Ubah persen, desimal, dan pecahan ke bentuk yang sama.</div>`,
+                text: `Hasil dari 140% \u2212 3 + 2 \u00d7 0,8 + ${F(1,2)} = \u2026`,
+                instruction: 'Pilih satu jawaban yang benar.',
+                options: [`A. ${F(1,2)}`, `B. ${F(3,4)}`, 'C. 1', `D. ${M(1,1,2)}`],
+                correct: 0
+            },
+            {
+                id: 7,
+                type: 'Pilihan Ganda',
+                stimulus: `<h3 class="stimulus-title font-bold text-slate-900 mb-2">Operasi Hitung Campuran</h3><div class="passage-box">Hitung perkalian terlebih dahulu, lalu penjumlahan dan pengurangan dari kiri ke kanan. Ubah persen, desimal, dan pecahan ke bentuk yang sama.</div>`,
+                text: `Hasil dari 75% \u2212 1 + 2 \u00d7 0,5 + ${F(1,6)} = \u2026`,
+                instruction: 'Pilih satu jawaban yang benar.',
+                options: [`A. ${F(7,12)}`, `B. ${F(9,12)}`, `C. ${F(11,12)}`, `D. ${F(13,12)}`],
+                correct: 2
+            },
+            {
+                id: 8,
+                type: 'Pilihan Ganda',
+                stimulus: `<h3 class="stimulus-title font-bold text-slate-900 mb-2">Operasi Hitung Campuran</h3><div class="passage-box">Hitung perkalian terlebih dahulu, lalu penjumlahan dan pengurangan dari kiri ke kanan. Ubah persen, desimal, dan pecahan ke bentuk yang sama.</div>`,
+                text: `Hasil dari 180% \u2212 4 + 5 \u00d7 0,3 + ${F(1,2)} = \u2026`,
+                instruction: 'Pilih satu jawaban yang benar.',
+                options: [`A. \u2212${F(3,5)}`, `B. \u2212${F(2,5)}`, `C. \u2212${F(1,5)}`, `D. ${F(1,5)}`],
+                correct: 2
+            },
+            {
+                id: 9,
+                type: 'Pilihan Ganda',
+                stimulus: `<h3 class="stimulus-title font-bold text-slate-900 mb-2">Operasi Hitung Campuran</h3><div class="passage-box">Hitung perkalian terlebih dahulu, lalu penjumlahan dan pengurangan dari kiri ke kanan. Ubah persen, desimal, dan pecahan ke bentuk yang sama.</div>`,
+                text: `Hasil dari 90% + 2 \u00d7 1,5 \u2212 3 + ${F(1,4)} = \u2026`,
+                instruction: 'Pilih satu jawaban yang benar.',
+                options: [`A. ${F(19,20)}`, `B. ${F(21,20)}`, `C. ${F(23,20)}`, `D. ${F(27,20)}`],
+                correct: 2
+            },
+            {
+                id: 10,
+                type: 'Pilihan Ganda',
+                stimulus: `<h3 class="stimulus-title font-bold text-slate-900 mb-2">Operasi Hitung Campuran</h3><div class="passage-box">Hitung perkalian terlebih dahulu, lalu penjumlahan dan pengurangan dari kiri ke kanan. Ubah persen, desimal, dan pecahan ke bentuk yang sama.</div>`,
+                text: `Hasil dari 160% \u2212 3 + 2 \u00d7 0,45 + ${F(3,4)} = \u2026`,
+                instruction: 'Pilih satu jawaban yang benar.',
+                options: [`A. ${F(1,4)}`, `B. ${F(1,2)}`, `C. ${F(3,4)}`, `D. ${M(1,1,4)}`],
+                correct: 0
+            },
+            // B. Soal Cerita Diskon, Pecahan, dan Desimal (11 - 18)
+            {
+                id: 11,
+                type: 'Pilihan Ganda',
+                stimulus: `<h3 class="stimulus-title font-bold text-slate-900 mb-2">Toko Alat Tulis Sejahtera</h3><div class="passage-box"><ul class="list-disc pl-5 space-y-1"><li>Diskon toko: <b>10%</b></li><li>Harga tas: <b>Rp30.000,00</b></li><li>Tempat pensil: <b>${F(1,2)}</b> dari harga tas</li><li>Botol minum: <b>0,8</b> kali harga tas</li></ul></div>`,
+                text: `Toko Alat Tulis Sejahtera memberikan diskon 10% untuk semua barang. Diketahui harga tempat pensil adalah ${F(1,2)} dari harga tas, dan harga botol minum adalah 0,8 kali harga tas. Jika harga tas adalah Rp30.000,00, maka harga tempat pensil dan botol minum setelah diskon adalah \u2026`,
+                instruction: 'Pilih satu jawaban yang benar.',
+                options: ['A. Rp33.000,00', 'B. Rp35.100,00', 'C. Rp36.000,00', 'D. Rp39.000,00'],
+                correct: 1
+            },
+            {
+                id: 12,
+                type: 'Pilihan Ganda',
+                stimulus: `<h3 class="stimulus-title font-bold text-slate-900 mb-2">Toko Roti</h3><div class="passage-box"><ul class="list-disc pl-5 space-y-1"><li>Diskon toko: <b>15%</b></li><li>Harga kue tart: <b>Rp40.000,00</b></li><li>Roti cokelat: <b>${F(1,4)}</b> dari harga kue tart</li><li>Kue keju: <b>0,5</b> kali harga kue tart</li></ul></div>`,
+                text: `Sebuah toko roti memberikan diskon 15% untuk semua kue. Harga roti cokelat adalah ${F(1,4)} dari harga kue tart, sedangkan harga kue keju adalah 0,5 kali harga kue tart. Jika harga kue tart Rp40.000,00, total harga roti cokelat dan kue keju setelah diskon adalah \u2026`,
+                instruction: 'Pilih satu jawaban yang benar.',
+                options: ['A. Rp24.500,00', 'B. Rp25.000,00', 'C. Rp25.500,00', 'D. Rp30.000,00'],
+                correct: 2
+            },
+            {
+                id: 13,
+                type: 'Pilihan Ganda',
+                stimulus: `<h3 class="stimulus-title font-bold text-slate-900 mb-2">Toko Pakaian Indah</h3><div class="passage-box"><ul class="list-disc pl-5 space-y-1"><li>Diskon toko: <b>20%</b></li><li>Harga kemeja: <b>Rp50.000,00</b></li><li>Kaus kaki: <b>${F(2,5)}</b> dari harga kemeja</li><li>Topi: <b>0,6</b> kali harga kemeja</li></ul></div>`,
+                text: `Menjelang hari raya, Toko Pakaian Indah memberi diskon 20%. Harga kaus kaki adalah ${F(2,5)} dari harga kemeja, dan harga topi adalah 0,6 kali harga kemeja. Jika harga kemeja Rp50.000,00, harga kaus kaki dan topi setelah diskon adalah \u2026`,
+                instruction: 'Pilih satu jawaban yang benar.',
+                options: ['A. Rp35.000,00', 'B. Rp38.000,00', 'C. Rp40.000,00', 'D. Rp42.000,00'],
+                correct: 2
+            },
+            {
+                id: 14,
+                type: 'Pilihan Ganda',
+                stimulus: `<h3 class="stimulus-title font-bold text-slate-900 mb-2">Toko Mainan Ceria</h3><div class="passage-box"><ul class="list-disc pl-5 space-y-1"><li>Diskon toko: <b>10%</b></li><li>Harga robot: <b>Rp36.000,00</b></li><li>Mobil-mobilan: <b>${F(1,3)}</b> dari harga robot</li><li>Bola: <b>0,5</b> kali harga robot</li></ul></div>`,
+                text: `Toko Mainan Ceria memberikan diskon 10% untuk semua jenis mainan. Harga mobil-mobilan adalah ${F(1,3)} dari harga robot, sedangkan harga bola adalah 0,5 kali harga robot. Jika harga robot Rp36.000,00, harga mobil-mobilan dan bola setelah diskon adalah \u2026`,
+                instruction: 'Pilih satu jawaban yang benar.',
+                options: ['A. Rp27.000,00', 'B. Rp28.000,00', 'C. Rp29.000,00', 'D. Rp30.000,00'],
+                correct: 0
+            },
+            {
+                id: 15,
+                type: 'Pilihan Ganda',
+                stimulus: `<h3 class="stimulus-title font-bold text-slate-900 mb-2">Toko Buku</h3><div class="passage-box"><ul class="list-disc pl-5 space-y-1"><li>Diskon toko: <b>10%</b></li><li>Harga ensiklopedia: <b>Rp60.000,00</b></li><li>Kamus saku: <b>${F(1,3)}</b> dari harga ensiklopedia</li><li>Novel: <b>0,75</b> kali harga ensiklopedia</li></ul></div>`,
+                text: `Sebuah toko buku memberikan diskon 10% untuk semua buku. Harga kamus saku adalah ${F(1,3)} dari harga ensiklopedia, dan harga novel adalah 0,75 kali harga ensiklopedia. Jika harga ensiklopedia Rp60.000,00, harga kamus saku dan novel setelah diskon adalah \u2026`,
+                instruction: 'Pilih satu jawaban yang benar.',
+                options: ['A. Rp55.000,00', 'B. Rp56.500,00', 'C. Rp58.500,00', 'D. Rp65.000,00'],
+                correct: 2
+            },
+            {
+                id: 16,
+                type: 'Pilihan Ganda',
+                stimulus: `<h3 class="stimulus-title font-bold text-slate-900 mb-2">Toko Sepatu Maju</h3><div class="passage-box"><ul class="list-disc pl-5 space-y-1"><li>Diskon toko: <b>25%</b></li><li>Harga sepatu: <b>Rp48.000,00</b></li><li>Kaus olahraga: <b>${F(1,4)}</b> dari harga sepatu</li><li>Celana olahraga: <b>0,5</b> kali harga sepatu</li></ul></div>`,
+                text: `Toko Sepatu Maju memberikan diskon 25%. Harga kaus olahraga adalah ${F(1,4)} dari harga sepatu, sedangkan harga celana olahraga adalah 0,5 kali harga sepatu. Jika harga sepatu Rp48.000,00, harga kaus dan celana olahraga setelah diskon adalah \u2026`,
+                instruction: 'Pilih satu jawaban yang benar.',
+                options: ['A. Rp24.000,00', 'B. Rp27.000,00', 'C. Rp30.000,00', 'D. Rp36.000,00'],
+                correct: 1
+            },
+            {
+                id: 17,
+                type: 'Pilihan Ganda',
+                stimulus: `<h3 class="stimulus-title font-bold text-slate-900 mb-2">Toko Elektronik</h3><div class="passage-box"><ul class="list-disc pl-5 space-y-1"><li>Diskon toko: <b>15%</b></li><li>Harga powerbank: <b>Rp80.000,00</b></li><li>Kabel data: <b>${F(1,5)}</b> dari harga powerbank</li><li>Earphone: <b>0,5</b> kali harga powerbank</li></ul></div>`,
+                text: `Sebuah toko elektronik memberikan diskon 15%. Harga kabel data adalah ${F(1,5)} dari harga powerbank, dan harga earphone adalah 0,5 kali harga powerbank. Jika harga powerbank Rp80.000,00, total harga kabel data dan earphone setelah diskon adalah \u2026`,
+                instruction: 'Pilih satu jawaban yang benar.',
+                options: ['A. Rp45.600,00', 'B. Rp46.600,00', 'C. Rp47.600,00', 'D. Rp48.600,00'],
+                correct: 2
+            },
+            {
+                id: 18,
+                type: 'Pilihan Ganda',
+                stimulus: `<h3 class="stimulus-title font-bold text-slate-900 mb-2">Toko Buah Segar</h3><div class="passage-box"><ul class="list-disc pl-5 space-y-1"><li>Diskon toko: <b>10%</b></li><li>Harga semangka: <b>Rp32.000,00</b></li><li>Satu sisir pisang: <b>${F(1,2)}</b> dari harga semangka</li><li>Anggur: <b>0,75</b> kali harga semangka</li></ul></div>`,
+                text: `Toko Buah Segar memberi diskon 10%. Harga satu sisir pisang adalah ${F(1,2)} dari harga semangka, dan harga anggur adalah 0,75 kali harga semangka. Jika harga semangka Rp32.000,00, harga pisang dan anggur setelah diskon adalah \u2026`,
+                instruction: 'Pilih satu jawaban yang benar.',
+                options: ['A. Rp32.000,00', 'B. Rp34.000,00', 'C. Rp36.000,00', 'D. Rp40.000,00'],
+                correct: 2
+            },
+
+            // C. Benar / Salah (19 - 24)
+            {
+                id: 19,
+                type: 'Benar / Salah',
+                stimulus: `<h3 class="stimulus-title font-bold text-slate-900 mb-2">Jus Jeruk Bu Rina</h3><div class="passage-box"><ul class="list-disc pl-5 space-y-1"><li>Dibuat: <b>5 wadah</b> \u00d7 ${M(5,1,4)} liter</li><li>Dituang ke <b>20 botol besar</b> (isi sama banyak)</li><li>dan <b>10 botol kecil</b> (isi botol kecil = ${F(1,2)} botol besar)</li></ul></div>`,
+                text: `Bu Rina memproduksi jus jeruk sebanyak 5 wadah yang masing-masing berisi ${M(5,1,4)} liter. Seluruh jus dituangkan ke dalam 20 botol besar dengan isi yang sama banyak dan ke dalam 10 botol kecil yang isi setiap botolnya setengah botol besar. Tentukan Benar atau Salah!`,
+                instruction: 'Pilih Benar atau Salah pada setiap baris pernyataan.',
+                statements: [
+                    `A. Total jus jeruk yang diproduksi Bu Rina adalah ${M(26,1,4)} liter.`,
+                    `B. Setiap botol besar berisi ${F(21,20)} liter jus jeruk.`,
+                    `C. Total jus jeruk dalam seluruh botol kecil adalah ${M(6,1,4)} liter.`
+                ],
+                correct: ['B', 'B', 'S']
+            },
+            {
+                id: 20,
+                type: 'Benar / Salah',
+                stimulus: `<h3 class="stimulus-title font-bold text-slate-900 mb-2">Sirup Pak Amir</h3><div class="passage-box"><ul class="list-disc pl-5 space-y-1"><li>Dibuat: <b>6 wadah</b> \u00d7 ${M(5,1,2)} liter</li><li>Dikemas ke <b>25 botol besar</b> (isi sama banyak)</li><li>dan <b>16 botol kecil</b> (isi botol kecil = ${F(1,2)} botol besar)</li></ul></div>`,
+                text: `Pak Amir membuat sirup sebanyak 6 wadah yang masing-masing berisi ${M(5,1,2)} liter. Seluruh sirup dikemas ke dalam 25 botol besar dengan isi yang sama banyak dan ke dalam 16 botol kecil yang isi setiap botolnya setengah botol besar. Tentukan Benar atau Salah!`,
+                instruction: 'Pilih Benar atau Salah pada setiap baris pernyataan.',
+                statements: [
+                    'A. Total sirup yang dibuat Pak Amir adalah 33 liter.',
+                    `B. Setiap botol besar berisi ${M(1,1,2)} liter sirup.`,
+                    'C. Total sirup yang dikemas dalam botol kecil adalah 8 liter.'
+                ],
+                correct: ['B', 'S', 'B']
+            },
+            {
+                id: 21,
+                type: 'Benar / Salah',
+                stimulus: `<h3 class="stimulus-title font-bold text-slate-900 mb-2">Minyak Goreng Herbal</h3><div class="passage-box"><ul class="list-disc pl-5 space-y-1"><li>Dibuat: <b>8 wadah</b> \u00d7 ${M(3,3,4)} liter</li><li>Dituang ke <b>18 botol besar</b> (isi sama banyak)</li><li>dan <b>12 botol kecil</b> (isi botol kecil = ${F(1,2)} botol besar)</li></ul></div>`,
+                text: `Seorang pedagang membuat minyak goreng herbal sebanyak 8 wadah yang masing-masing berisi ${M(3,3,4)} liter. Minyak tersebut dituangkan ke dalam 18 botol besar dengan isi yang sama banyak dan ke dalam 12 botol kecil yang isi setiap botolnya setengah botol besar. Tentukan Benar atau Salah!`,
+                instruction: 'Pilih Benar atau Salah pada setiap baris pernyataan.',
+                statements: [
+                    'A. Pada hari itu pedagang memproduksi 30 liter minyak goreng herbal.',
+                    `B. Setiap botol besar diisi minyak sebanyak ${F(5,4)} liter.`,
+                    `C. Total minyak yang dikemas dalam botol kecil adalah ${M(7,1,2)} liter.`
+                ],
+                correct: ['B', 'B', 'B']
+            },
+            {
+                id: 22,
+                type: 'Benar / Salah',
+                stimulus: `<h3 class="stimulus-title font-bold text-slate-900 mb-2">Madu Jahe Ibu Sinta</h3><div class="passage-box"><ul class="list-disc pl-5 space-y-1"><li>Dibuat: <b>4 wadah</b> \u00d7 ${M(6,1,4)} liter</li><li>Dituang ke <b>20 botol besar</b> (isi sama banyak)</li><li>dan <b>10 botol kecil</b> (isi botol kecil = ${F(1,2)} botol besar)</li></ul></div>`,
+                text: `Ibu Sinta membuat madu jahe sebanyak 4 wadah yang masing-masing berisi ${M(6,1,4)} liter. Seluruhnya dituangkan ke dalam 20 botol besar dengan isi yang sama banyak dan ke dalam 10 botol kecil yang isi setiap botolnya setengah botol besar. Tentukan Benar atau Salah!`,
+                instruction: 'Pilih Benar atau Salah pada setiap baris pernyataan.',
+                statements: [
+                    'A. Total madu jahe yang dibuat Ibu Sinta adalah 25 liter.',
+                    'B. Setiap botol besar berisi 1 liter madu jahe.',
+                    'C. Total madu jahe yang dikemas dalam botol kecil adalah 10 liter.'
+                ],
+                correct: ['B', 'B', 'S']
+            },
+            {
+                id: 23,
+                type: 'Benar / Salah',
+                stimulus: `<h3 class="stimulus-title font-bold text-slate-900 mb-2">Susu Kambing Pak Dedi</h3><div class="passage-box"><ul class="list-disc pl-5 space-y-1"><li>Dibuat: <b>9 wadah</b> \u00d7 ${M(3,2,3)} liter</li><li>Dimasukkan ke <b>24 botol besar</b> (isi sama banyak)</li><li>dan <b>18 botol kecil</b> (isi botol kecil = ${F(1,2)} botol besar)</li></ul></div>`,
+                text: `Pak Dedi membuat susu kambing sebanyak 9 wadah yang masing-masing berisi ${M(3,2,3)} liter. Seluruh susu dimasukkan ke dalam 24 botol besar dengan isi yang sama banyak dan ke dalam 18 botol kecil yang isi setiap botolnya setengah botol besar. Tentukan Benar atau Salah!`,
+                instruction: 'Pilih Benar atau Salah pada setiap baris pernyataan.',
+                statements: [
+                    'A. Total susu kambing yang diproduksi adalah 33 liter.',
+                    `B. Setiap botol kecil berisi ${F(1,2)} liter susu kambing.`,
+                    'C. Total susu kambing dalam botol kecil adalah 12 liter.'
+                ],
+                correct: ['B', 'B', 'S']
+            },
+            {
+                id: 24,
+                type: 'Benar / Salah',
+                stimulus: `<h3 class="stimulus-title font-bold text-slate-900 mb-2">Sari Apel Bu Ani</h3><div class="passage-box"><ul class="list-disc pl-5 space-y-1"><li>Dibuat: <b>10 wadah</b> \u00d7 ${M(4,1,4)} liter</li><li>Dituang ke <b>30 botol besar</b> (isi sama banyak)</li><li>dan <b>10 botol kecil</b> (isi botol kecil = ${F(1,2)} botol besar)</li></ul></div>`,
+                text: `Bu Ani memproduksi sari apel sebanyak 10 wadah yang masing-masing berisi ${M(4,1,4)} liter. Seluruhnya dituangkan ke dalam 30 botol besar dengan isi yang sama banyak dan ke dalam 10 botol kecil yang isi setiap botolnya setengah botol besar. Tentukan Benar atau Salah!`,
+                instruction: 'Pilih Benar atau Salah pada setiap baris pernyataan.',
+                statements: [
+                    `A. Total sari apel yang diproduksi Bu Ani adalah ${M(42,1,2)} liter.`,
+                    `B. Setiap botol besar berisi ${F(17,14)} liter sari apel.`,
+                    `C. Total sari apel dalam botol kecil adalah ${F(85,14)} liter.`
+                ],
+                correct: ['B', 'B', 'B']
+            },
+
+            // D. Pilihan Ganda Kompleks (25 - 30)
+            {
+                id: 25,
+                type: 'Pilihan Ganda Kompleks',
+                stimulus: `<h3 class="stimulus-title font-bold text-slate-900 mb-2">Pembagian Buku Tulis Kelas 5</h3><div class="passage-box"><ul class="list-disc pl-5 space-y-1"><li>Kelas A: <b>24</b> siswa</li><li>Kelas B: <b>30</b> siswa</li><li>Kelas C: <b>26</b> siswa</li><li>Setiap siswa mendapat <b>3 buku</b></li><li>1 pak berisi <b>20 buku</b></li></ul></div>`,
+                text: 'SD Nusantara membagikan buku tulis untuk kelas 5. Peserta Kelas A sebanyak 24 siswa, Kelas B sebanyak 30 siswa, dan Kelas C sebanyak 26 siswa. Setiap siswa mendapat 3 buku, dan 1 pak berisi 20 buku.',
+                instruction: 'Pilih semua pernyataan yang benar. Jawaban benar lebih dari satu.',
+                options: [
+                    'A. Total seluruh peserta adalah 80 siswa.',
+                    'B. Total buku tulis yang dibutuhkan adalah 260 buku.',
+                    'C. Banyak pak buku yang dibutuhkan adalah 12 pak.'
+                ],
+                correct: [0, 2]
+            },
+            {
+                id: 26,
+                type: 'Pilihan Ganda Kompleks',
+                stimulus: `<h3 class="stimulus-title font-bold text-slate-900 mb-2">Paket Alat Tulis Kegiatan Sosial</h3><div class="passage-box"><ul class="list-disc pl-5 space-y-1"><li>Kelas A: <b>25</b> siswa</li><li>Kelas B: <b>29</b> siswa</li><li>Kelas C: <b>30</b> siswa</li><li>Setiap siswa mendapat <b>4 pensil</b></li><li>1 kotak berisi <b>24 pensil</b></li></ul></div>`,
+                text: 'Panitia kegiatan sosial mengumpulkan paket alat tulis untuk 3 kelas. Kelas A berjumlah 25 siswa, Kelas B berjumlah 29 siswa, dan Kelas C berjumlah 30 siswa. Tiap siswa menerima 4 pensil, dan 1 kotak berisi 24 pensil.',
+                instruction: 'Pilih semua pernyataan yang benar. Jawaban benar lebih dari satu.',
+                options: [
+                    'A. Jumlah seluruh siswa yang menerima pensil adalah 84 siswa.',
+                    'B. Total pensil yang diperlukan adalah 336 pensil.',
+                    'C. Banyak kotak pensil yang harus disediakan adalah 12 kotak.'
+                ],
+                correct: [0, 1]
+            },
+            {
+                id: 27,
+                type: 'Pilihan Ganda Kompleks',
+                stimulus: `<h3 class="stimulus-title font-bold text-slate-900 mb-2">Air Mineral Lomba Cerdas Cermat</h3><div class="passage-box"><ul class="list-disc pl-5 space-y-1"><li>Kelas A: <b>32</b> siswa</li><li>Kelas B: <b>28</b> siswa</li><li>Kelas C: <b>30</b> siswa</li><li>Setiap siswa mendapat <b>2 botol</b></li><li>1 kardus berisi <b>18 botol</b></li></ul></div>`,
+                text: 'Dalam lomba cerdas cermat, setiap siswa akan mendapat 2 botol air mineral. Peserta dari Kelas A ada 32 siswa, Kelas B ada 28 siswa, dan Kelas C ada 30 siswa. Jika 1 kardus berisi 18 botol:',
+                instruction: 'Pilih semua pernyataan yang benar. Jawaban benar lebih dari satu.',
+                options: [
+                    'A. Jumlah seluruh peserta lomba adalah 88 siswa.',
+                    'B. Total air mineral yang dibutuhkan adalah 180 botol.',
+                    'C. Banyak kardus air mineral yang disediakan adalah 10 kardus.'
+                ],
+                correct: [1, 2]
+            },
+            {
+                id: 28,
+                type: 'Pilihan Ganda Kompleks',
+                stimulus: `<h3 class="stimulus-title font-bold text-slate-900 mb-2">Pembagian Majalah Kelas 4</h3><div class="passage-box"><ul class="list-disc pl-5 space-y-1"><li>Kelas A: <b>27</b> siswa</li><li>Kelas B: <b>33</b> siswa</li><li>Kelas C: <b>24</b> siswa</li><li>Setiap siswa mendapat <b>3 majalah</b></li><li>1 ikat berisi <b>18 majalah</b></li></ul></div>`,
+                text: 'Perpustakaan sekolah membagikan majalah anak untuk kelas 4. Siswa Kelas A sebanyak 27 orang, Kelas B sebanyak 33 orang, dan Kelas C sebanyak 24 orang. Tiap siswa menerima 3 majalah, dan 1 ikat berisi 18 majalah.',
+                instruction: 'Pilih semua pernyataan yang benar. Jawaban benar lebih dari satu.',
+                options: [
+                    'A. Total siswa yang menerima majalah adalah 84 siswa.',
+                    'B. Jika tersedia 15 ikat majalah, maka tersisa 18 majalah yang tidak dibagikan.',
+                    'C. Banyak ikat majalah yang dibutuhkan tepat 12 ikat.'
+                ],
+                correct: [0, 1]
+            },
+            {
+                id: 29,
+                type: 'Pilihan Ganda Kompleks',
+                stimulus: `<h3 class="stimulus-title font-bold text-slate-900 mb-2">Stiker Kegiatan Pramuka</h3><div class="passage-box"><ul class="list-disc pl-5 space-y-1"><li>Regu Melati: <b>22</b> siswa</li><li>Regu Mawar: <b>26</b> siswa</li><li>Regu Dahlia: <b>24</b> siswa</li><li>Setiap siswa mendapat <b>5 stiker</b></li><li>1 lembar besar berisi <b>30 stiker</b></li></ul></div>`,
+                text: 'Pada kegiatan pramuka, setiap siswa mendapat 5 buah stiker. Peserta dari Regu Melati 22 siswa, Regu Mawar 26 siswa, dan Regu Dahlia 24 siswa. Jika 1 lembar besar berisi 30 stiker:',
+                instruction: 'Pilih semua pernyataan yang benar. Jawaban benar lebih dari satu.',
+                options: [
+                    'A. Jumlah seluruh peserta pramuka adalah 72 siswa.',
+                    'B. Total stiker yang dibutuhkan lebih dari 400 stiker.',
+                    'C. Banyak lembar besar stiker yang diperlukan adalah 12 lembar.'
+                ],
+                correct: [0, 2]
+            },
+            {
+                id: 30,
+                type: 'Pilihan Ganda Kompleks',
+                stimulus: `<h3 class="stimulus-title font-bold text-slate-900 mb-2">Suvenir Perpisahan SD Harapan</h3><div class="passage-box"><ul class="list-disc pl-5 space-y-1"><li>Kelas A: <b>35</b> siswa</li><li>Kelas B: <b>25</b> siswa</li><li>Kelas C: <b>36</b> siswa</li><li>Setiap siswa mendapat <b>2 suvenir</b></li><li>1 kantong berisi <b>16 suvenir</b></li></ul></div>`,
+                text: 'Panitia perpisahan SD Harapan menyiapkan suvenir berupa gantungan kunci. Siswa Kelas A sebanyak 35 orang, Kelas B sebanyak 25 orang, dan Kelas C sebanyak 36 orang. Setiap siswa mendapat 2 suvenir, dan 1 kantong berisi 16 suvenir.',
+                instruction: 'Pilih semua pernyataan yang benar. Jawaban benar lebih dari satu.',
+                options: [
+                    'A. Total suvenir yang harus disiapkan adalah 192 buah.',
+                    'B. Jika panitia membeli 10 kantong, suvenir yang ada sudah mencukupi untuk semua siswa.',
+                    'C. Banyak kantong suvenir yang dibutuhkan adalah 12 kantong.'
+                ],
+                correct: [0, 2]
+            }
+        ];
+
+        // Bank soal FPB dan KPK
+        questions.splice(0, questions.length,
+            {
+                id: 1, type: 'Pilihan Ganda', stimulus: '<h3 class="stimulus-title font-bold text-slate-900 mb-2">FPB dan KPK</h3><div class="passage-box">Pilih jawaban yang paling tepat.</div>',
+                text: 'FPB dari 24, 36, dan 60 adalah …', instruction: 'Pilih satu jawaban yang benar.',
+                options: ['A. 6', 'B. 12', 'C. 18', 'D. 24'], correct: 1
+            },
+            {
+                id: 2, type: 'Pilihan Ganda', stimulus: '<h3 class="stimulus-title font-bold text-slate-900 mb-2">FPB dan KPK</h3><div class="passage-box">Pilih jawaban yang paling tepat.</div>',
+                text: 'FPB dari 45, 60, dan 75 adalah …', instruction: 'Pilih satu jawaban yang benar.',
+                options: ['A. 5', 'B. 10', 'C. 15', 'D. 30'], correct: 2
+            },
+            {
+                id: 3, type: 'Pilihan Ganda', stimulus: '<h3 class="stimulus-title font-bold text-slate-900 mb-2">FPB dan KPK</h3><div class="passage-box">Pilih jawaban yang paling tepat.</div>',
+                text: 'FPB dari 28, 56, dan 84 adalah …', instruction: 'Pilih satu jawaban yang benar.',
+                options: ['A. 28', 'B. 14', 'C. 7', 'D. 4'], correct: 0
+            },
+            {
+                id: 4, type: 'Pilihan Ganda', stimulus: '<h3 class="stimulus-title font-bold text-slate-900 mb-2">Membuat Paket</h3><div class="passage-box">Paket dibuat dengan isi sama rata.</div>',
+                text: 'Bu Guru akan membuat paket dari 36 buku, 54 pensil, dan 72 penghapus dengan isi sama rata. Paket paling banyak yang dapat dibuat adalah …', instruction: 'Pilih satu jawaban yang benar.',
+                options: ['A. 9', 'B. 12', 'C. 36', 'D. 18'], correct: 3
+            },
+            {
+                id: 5, type: 'Pilihan Ganda', stimulus: '<h3 class="stimulus-title font-bold text-slate-900 mb-2">Membagi Buah</h3><div class="passage-box">Semua keranjang berisi jumlah buah yang sama untuk setiap jenis.</div>',
+                text: 'Ayah membagi 40 apel, 60 jeruk, dan 80 salak sama rata ke dalam keranjang sebanyak mungkin. Banyak jeruk tiap keranjang adalah …', instruction: 'Pilih satu jawaban yang benar.',
+                options: ['A. 2 buah', 'B. 3 buah', 'C. 4 buah', 'D. 5 buah'], correct: 1
+            },
+            {
+                id: 6, type: 'Pilihan Ganda', stimulus: '<h3 class="stimulus-title font-bold text-slate-900 mb-2">Merangkai Bunga</h3><div class="passage-box">Setiap vas berisi rangkaian dengan jumlah bunga yang sama.</div>',
+                text: 'Sebanyak 27 mawar, 45 melati, dan 63 tulip dirangkai sama rata. Vas paling banyak yang diperlukan adalah …', instruction: 'Pilih satu jawaban yang benar.',
+                options: ['A. 3', 'B. 7', 'C. 9', 'D. 15'], correct: 2
+            },
+            {
+                id: 7, type: 'Pilihan Ganda', stimulus: '<h3 class="stimulus-title font-bold text-slate-900 mb-2">Membuat Paket</h3><div class="passage-box">Paket dibuat sebanyak mungkin dengan isi sama.</div>',
+                text: 'Panitia membagikan 48 roti, 64 susu, dan 96 telur dalam paket sebanyak mungkin dengan isi sama. Isi tiap paket adalah …', instruction: 'Pilih satu jawaban yang benar.',
+                options: ['A. 3 roti, 4 susu, 6 telur', 'B. 4 roti, 5 susu, 6 telur', 'C. 3 roti, 6 susu, 8 telur', 'D. 6 roti, 8 susu, 12 telur'], correct: 0
+            },
+            {
+                id: 8, type: 'Pilihan Ganda', stimulus: '<h3 class="stimulus-title font-bold text-slate-900 mb-2">Jadwal Latihan</h3><div class="passage-box">Cari kelipatan persekutuan terkecil dari kedua jadwal.</div>',
+                text: 'Dodi berlatih tiap 4 hari dan Beni tiap 10 hari. Terakhir berlatih bersama 2 Februari 2027. Mereka berlatih bersama lagi pada …', instruction: 'Pilih satu jawaban yang benar.',
+                options: ['A. 12 Februari', 'B. 16 Februari', 'C. 22 Februari', 'D. 24 Februari'], correct: 2
+            },
+            {
+                id: 9, type: 'Pilihan Ganda', stimulus: '<h3 class="stimulus-title font-bold text-slate-900 mb-2">Lampu Berkedip</h3><div class="passage-box">Cari waktu saat kedua lampu berkedip bersama lagi.</div>',
+                text: 'Lampu A berkedip tiap 6 detik dan lampu B tiap 9 detik. Terakhir bersamaan pukul 20.00 lewat 15 detik. Berikutnya pukul 20.00 lewat …', instruction: 'Pilih satu jawaban yang benar.',
+                options: ['A. 24 detik', 'B. 33 detik', 'C. 36 detik', 'D. 69 detik'], correct: 1
+            },
+            {
+                id: 10, type: 'Pilihan Ganda', stimulus: '<h3 class="stimulus-title font-bold text-slate-900 mb-2">Jadwal Bus</h3><div class="passage-box">Cari waktu kedua bus berangkat bersama lagi.</div>',
+                text: 'Bus A berangkat tiap 12 menit dan bus B tiap 18 menit. Terakhir berangkat bersama pukul 06.30. Berikutnya pukul …', instruction: 'Pilih satu jawaban yang benar.',
+                options: ['A. 06.48', 'B. 07.00', 'C. 07.36', 'D. 07.06'], correct: 3
+            },
+            {
+                id: 11, type: 'Pilihan Ganda', stimulus: '<h3 class="stimulus-title font-bold text-slate-900 mb-2">Jadwal Les</h3><div class="passage-box">Cari hari saat kedua jadwal les bertemu lagi.</div>',
+                text: 'Siti les tiap 3 hari dan Lina tiap 5 hari. Terakhir les bersama 20 April 2027. Mereka les bersama lagi pada …', instruction: 'Pilih satu jawaban yang benar.',
+                options: ['A. 28 April', 'B. 30 April', 'C. 5 Mei', 'D. 8 Mei'], correct: 2
+            },
+            {
+                id: 12, type: 'Pilihan Ganda', stimulus: '<h3 class="stimulus-title font-bold text-slate-900 mb-2">Alarm Berbunyi</h3><div class="passage-box">Cari waktu kedua alarm berbunyi bersama lagi.</div>',
+                text: 'Alarm A berbunyi tiap 20 menit dan alarm B tiap 30 menit. Terakhir bersamaan pukul 05.00. Berikutnya pukul …', instruction: 'Pilih satu jawaban yang benar.',
+                options: ['A. 06.00', 'B. 05.50', 'C. 05.10', 'D. 07.00'], correct: 0
+            },
+            {
+                id: 13, type: 'Pilihan Ganda', stimulus: '<h3 class="stimulus-title font-bold text-slate-900 mb-2">Memilih Operasi</h3><div class="passage-box">Pahami apakah soal meminta pembagian sama rata atau mencari waktu kejadian bersama.</div>',
+                text: 'Soal cerita yang diselesaikan dengan FPB adalah …', instruction: 'Pilih satu jawaban yang benar.',
+                options: ['A. Dua lampu berkedip bersamaan', 'B. Membagi rata 3 jenis buah ke keranjang', 'C. Dua anak berenang bersama lagi', 'D. Dua bus berangkat bersama lagi'], correct: 1
+            },
+            {
+                id: 14, type: 'Pilihan Ganda', stimulus: '<h3 class="stimulus-title font-bold text-slate-900 mb-2">Membagi Kelereng</h3><div class="passage-box">Setiap kantong berisi kelereng dengan jumlah sama untuk setiap warna.</div>',
+                text: 'Kakak memiliki 42 kelereng merah, 63 biru, dan 84 hijau. Kantong paling banyak agar isinya sama rata adalah …', instruction: 'Pilih satu jawaban yang benar.',
+                options: ['A. 7', 'B. 14', 'C. 21', 'D. 42'], correct: 2
+            },
+            {
+                id: 15, type: 'Pilihan Ganda', stimulus: '<h3 class="stimulus-title font-bold text-slate-900 mb-2">Bel Berbunyi</h3><div class="passage-box">Cari selang waktu sampai kedua bel berbunyi bersama lagi.</div>',
+                text: 'Bel A berbunyi tiap 40 detik dan bel B tiap 50 detik. Terakhir bersamaan tepat pukul 09.00. Berikutnya pukul 09.00 lewat …', instruction: 'Pilih satu jawaban yang benar.',
+                options: ['A. 1 menit 30 detik', 'B. 2 menit', 'C. 3 menit', 'D. 3 menit 20 detik'], correct: 3
+            },
+            {
+                id: 16, type: 'Benar / Salah', stimulus: '<h3 class="stimulus-title font-bold text-slate-900 mb-2">FPB</h3><div class="passage-box">Tentukan benar atau salah untuk setiap pernyataan.</div>',
+                text: 'FPB dari 32, 48, dan 80 adalah 16.', instruction: 'Pilih Benar atau Salah.', statements: ['Pernyataan tersebut benar.'], correct: ['B']
+            },
+            {
+                id: 17, type: 'Benar / Salah', stimulus: '<h3 class="stimulus-title font-bold text-slate-900 mb-2">FPB</h3><div class="passage-box">Tentukan benar atau salah untuk setiap pernyataan.</div>',
+                text: 'FPB dari 18, 30, dan 42 adalah 3.', instruction: 'Pilih Benar atau Salah.', statements: ['Pernyataan tersebut benar.'], correct: ['S']
+            },
+            {
+                id: 18, type: 'Benar / Salah', stimulus: '<h3 class="stimulus-title font-bold text-slate-900 mb-2">Membuat Paket</h3><div class="passage-box">Paket dibuat dengan isi sama.</div>',
+                text: 'Dari 25 topi, 50 balon, dan 75 permen dapat dibuat paling banyak 25 paket yang isinya sama.', instruction: 'Pilih Benar atau Salah.', statements: ['Pernyataan tersebut benar.'], correct: ['B']
+            },
+            {
+                id: 19, type: 'Benar / Salah', stimulus: '<h3 class="stimulus-title font-bold text-slate-900 mb-2">Jadwal Perpustakaan</h3><div class="passage-box">Cari waktu Ani dan Budi bertemu kembali di perpustakaan.</div>',
+                text: 'Ani dan Budi ke perpustakaan tiap 6 dan 9 hari. Terakhir bertemu 1 Juni 2027, maka mereka bertemu lagi 19 Juni 2027.', instruction: 'Pilih Benar atau Salah.', statements: ['Pernyataan tersebut benar.'], correct: ['B']
+            },
+            {
+                id: 20, type: 'Benar / Salah', stimulus: '<h3 class="stimulus-title font-bold text-slate-900 mb-2">Lampu Berkedip</h3><div class="passage-box">Cari waktu kedua lampu berkedip bersama lagi.</div>',
+                text: 'Dua lampu berkedip tiap 10 dan 15 detik. Terakhir bersamaan pukul 18.00 lewat 5 detik, maka berikutnya pukul 18.00 lewat 30 detik.', instruction: 'Pilih Benar atau Salah.', statements: ['Pernyataan tersebut benar.'], correct: ['S']
+            },
+            {
+                id: 21, type: 'Benar / Salah', stimulus: '<h3 class="stimulus-title font-bold text-slate-900 mb-2">Memilih Operasi</h3><div class="passage-box">Membagi benda menjadi paket sama banyak menggunakan FPB.</div>',
+                text: 'Membagi rata 30 buku, 40 pensil, dan 50 pulpen ke dalam paket sebanyak mungkin diselesaikan dengan KPK.', instruction: 'Pilih Benar atau Salah.', statements: ['Pernyataan tersebut benar.'], correct: ['S']
+            },
+            {
+                id: 22, type: 'Benar / Salah', stimulus: '<h3 class="stimulus-title font-bold text-slate-900 mb-2">Jadwal Kapal</h3><div class="passage-box">Cari waktu kedua kapal berlayar bersama lagi.</div>',
+                text: 'Kapal A berlayar tiap 8 hari dan kapal B tiap 12 hari. Terakhir berlayar bersama 3 Juli 2027, maka berikutnya 27 Juli 2027.', instruction: 'Pilih Benar atau Salah.', statements: ['Pernyataan tersebut benar.'], correct: ['B']
+            },
+            {
+                id: 23, type: 'Pilihan Ganda Kompleks', stimulus: '<h3 class="stimulus-title font-bold text-slate-900 mb-2">Faktor Persekutuan</h3><div class="passage-box">Pilih semua faktor yang membagi ketiga bilangan.</div>',
+                text: 'Faktor persekutuan dari 36, 60, dan 84 adalah …', instruction: 'Pilih semua jawaban yang benar.',
+                options: ['A. 4', 'B. 6', 'C. 8', 'D. 12'], correct: [0, 1, 3]
+            },
+            {
+                id: 24, type: 'Pilihan Ganda Kompleks', stimulus: '<h3 class="stimulus-title font-bold text-slate-900 mb-2">Menentukan FPB</h3><div class="passage-box">Pilih semua kelompok bilangan yang memiliki FPB 12.</div>',
+                text: 'Kelompok bilangan yang FPB-nya 12 adalah …', instruction: 'Pilih semua jawaban yang benar.',
+                options: ['A. 24, 36, 48', 'B. 36, 60, 96', 'C. 18, 36, 54', 'D. 48, 72, 96'], correct: [0, 1]
+            },
+            {
+                id: 25, type: 'Pilihan Ganda Kompleks', stimulus: '<h3 class="stimulus-title font-bold text-slate-900 mb-2">Membuat Kotak Risoles</h3><div class="passage-box">Kotak dibuat sebanyak mungkin dengan isi yang sama.</div>',
+                text: 'Ibu membagi 45 risoles, 60 lemper, dan 90 pastel ke kotak sebanyak mungkin dengan isi sama. Pernyataan yang benar:', instruction: 'Pilih semua jawaban yang benar.',
+                options: ['A. Paling banyak 15 kotak', 'B. Tiap kotak berisi 3 risoles', 'C. Tiap kotak berisi 5 lemper', 'D. Tiap kotak berisi 6 pastel'], correct: [0, 1, 3]
+            },
+            {
+                id: 26, type: 'Pilihan Ganda Kompleks', stimulus: '<h3 class="stimulus-title font-bold text-slate-900 mb-2">Memilih Operasi</h3><div class="passage-box">KPK digunakan untuk mencari kejadian atau jadwal yang berulang bersama.</div>',
+                text: 'Manakah yang diselesaikan dengan KPK?', instruction: 'Pilih semua jawaban yang benar.',
+                options: ['A. Jadwal piket dua siswa bertemu lagi', 'B. Membagi 3 jenis kue sama rata', 'C. Dua lampu menyala bersamaan lagi', 'D. Menanam 3 jenis bunga sama rata di pot'], correct: [0, 2]
+            },
+            {
+                id: 27, type: 'Pilihan Ganda Kompleks', stimulus: '<h3 class="stimulus-title font-bold text-slate-900 mb-2">Jadwal Berenang</h3><div class="passage-box">Toni berenang tiap 5 hari dan Rudi tiap 6 hari.</div>',
+                text: 'Toni berenang tiap 5 hari dan Rudi tiap 6 hari. Terakhir bersama 1 September 2027. Pernyataan yang benar:', instruction: 'Pilih semua jawaban yang benar.',
+                options: ['A. KPK dari 5 dan 6 adalah 30', 'B. Berenang bersama lagi 1 Oktober', 'C. Berenang bersama lagi 11 September', 'D. Setelah 1 Oktober, bertemu lagi 31 Oktober'], correct: [0, 1, 3]
+            },
+            {
+                id: 28, type: 'Pilihan Ganda Kompleks', stimulus: '<h3 class="stimulus-title font-bold text-slate-900 mb-2">Jadwal Bel</h3><div class="passage-box">Dua bel berbunyi tiap 12 dan 16 menit.</div>',
+                text: 'Dua bel berbunyi tiap 12 dan 16 menit. Terakhir bersamaan pukul 07.00. Pernyataan yang benar:', instruction: 'Pilih semua jawaban yang benar.',
+                options: ['A. KPK dari 12 dan 16 adalah 48', 'B. Berbunyi bersamaan pukul 07.48', 'C. Berbunyi bersamaan pukul 07.24', 'D. Berbunyi bersamaan pukul 08.36'], correct: [0, 1, 3]
+            },
+            {
+                id: 29, type: 'Pilihan Ganda Kompleks', stimulus: '<h3 class="stimulus-title font-bold text-slate-900 mb-2">Membagi Camilan</h3><div class="passage-box">Semua cokelat, permen, dan wafer dibagi rata tanpa sisa.</div>',
+                text: 'Ada 56 cokelat, 70 permen, dan 98 wafer. Banyak kantong yang mungkin agar semua terbagi sama rata:', instruction: 'Pilih semua jawaban yang benar.',
+                options: ['A. 2 kantong', 'B. 7 kantong', 'C. 14 kantong', 'D. 28 kantong'], correct: [0, 1, 2]
+            },
+            {
+                id: 30, type: 'Pilihan Ganda Kompleks', stimulus: '<h3 class="stimulus-title font-bold text-slate-900 mb-2">Lampu Berkedip</h3><div class="passage-box">Dua lampu berkedip tiap 4 dan 14 detik dan terakhir bersamaan tepat pukul 21.00.</div>',
+                text: 'Waktu setelah pukul 21.00 yang merupakan saat kedua lampu berkedip bersamaan adalah …', instruction: 'Pilih semua jawaban yang benar.',
+                options: ['A. 28 detik', 'B. 42 detik', 'C. 56 detik', 'D. 84 detik'], correct: [0, 2, 3]
+            }
+        );
+
+        let currentIdx = 0;
+        let answers = {};
+        let doubtful = {};
+        let timerInterval = null;
+        let secondsLeft = 3600;
+        let studentData = {};
+        let resultSubmitted = false;
+
+        const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwFfvOHLzLQywjdx0XBQRJ-4CqnA669nj1mwsa1ILP4wCFBBejgosv7bgbDOcDI9jhZ/exec';
+        const SCRIPT_URL_STORAGE_KEY = 'cbt_sahabat_script_url';
+
+        function getScriptUrl() {
+            try {
+                const saved = (localStorage.getItem(SCRIPT_URL_STORAGE_KEY) || '').trim();
+                if (saved) return saved;
+            } catch (err) {}
+            return DEFAULT_SCRIPT_URL;
+        }
+
+        function refreshScriptStatus() {
+            const url = getScriptUrl();
+            const connected = Boolean(url);
+            const badge = document.getElementById('script-status-badge');
+            if (badge) {
+                badge.textContent = connected ? 'Script URL: Terhubung ✓' : 'Script URL: Belum diatur';
+            }
+
+            const statusBox = document.getElementById('modal-status-box');
+            const statusIcon = document.getElementById('modal-status-icon');
+            const statusText = document.getElementById('modal-status-text');
+            if (!statusBox || !statusIcon || !statusText) return;
+
+            if (connected) {
+                statusBox.className = 'p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-center gap-2 mb-4 font-semibold';
+                statusIcon.className = 'fa-solid fa-circle-check text-emerald-600 text-base';
+                statusText.textContent = 'Status: Web App URL Tersimpan & Siap Digunakan!';
+            } else {
+                statusBox.className = 'p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center gap-2 mb-4 font-semibold';
+                statusIcon.className = 'fa-solid fa-triangle-exclamation text-amber-600 text-base';
+                statusText.textContent = 'Status: Web App URL belum diatur.';
+            }
+        }
+
+        function isAnswered(q) {
+            const ans = answers[q.id];
+            if (q.type === 'Pilihan Ganda') return ans !== undefined;
+            if (q.type === 'Pilihan Ganda Kompleks') return Array.isArray(ans) && ans.length > 0;
+            if (q.type === 'Benar / Salah') return Array.isArray(ans) && ans.filter(v => v === 'B' || v === 'S').length === q.statements.length;
+            return false;
+        }
+
+        function isCorrect(q) {
+            const ans = answers[q.id];
+            if (q.type === 'Pilihan Ganda') {
+                return ans === q.correct;
+            }
+            if (q.type === 'Benar / Salah') {
+                if (!Array.isArray(ans) || ans.length !== q.correct.length) return false;
+                return q.correct.every((val, i) => ans[i] === val);
+            }
+            if (q.type === 'Pilihan Ganda Kompleks') {
+                if (!Array.isArray(ans)) return false;
+                const a = [...ans].sort().join(',');
+                const b = [...q.correct].sort().join(',');
+                return a === b;
+            }
+            return false;
+        }
+
+        function handleStartExam(e) {
+            e.preventDefault();
+            studentData = {
+                nama: document.getElementById('nama').value.trim(),
+                kelas: document.getElementById('kelas').value,
+                noAbsen: document.getElementById('noAbsen').value,
+                tanggalLahir: document.getElementById('tanggalLahir').value,
+                mapel: document.getElementById('mapel').value
+            };
+
+            document.getElementById('exam-student-name').textContent = `${studentData.nama} (${studentData.kelas} - Absen ${studentData.noAbsen})`;
+            document.getElementById('subject-title').textContent = studentData.mapel;
+
+            document.getElementById('portal-view').classList.add('hidden');
+            document.getElementById('exam-view').classList.remove('hidden');
+
+            renderQuestion();
+            startTimer();
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                secondsLeft--;
+                if (secondsLeft <= 0) {
+                    clearInterval(timerInterval);
+                    executeSubmitExam();
+                }
+                updateTimerDisplay();
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const h = String(Math.floor(secondsLeft / 3600)).padStart(2, '0');
+            const m = String(Math.floor((secondsLeft % 3600) / 60)).padStart(2, '0');
+            const s = String(secondsLeft % 60).padStart(2, '0');
+            document.getElementById('timer').textContent = `${h}:${m}:${s}`;
+        }
+
+        function renderQuestion() {
+            const q = questions[currentIdx];
+            document.getElementById('question-header-title').textContent = `Soal nomor ${currentIdx + 1}`;
+            document.getElementById('left-stimulus-content').innerHTML = q.stimulus;
+            document.getElementById('question-type-badge').textContent = q.type;
+            document.getElementById('question-text').innerHTML = q.text;
+            document.getElementById('question-instruction').textContent = q.instruction;
+
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            if (q.type === 'Pilihan Ganda') {
+                q.options.forEach((opt, i) => {
+                    const isSelected = answers[q.id] === i;
+                    const label = document.createElement('label');
+                    label.className = `cbt-option flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer ${isSelected ? 'selected border-emerald-500 bg-emerald-50' : 'border-slate-200 bg-white'}`;
+                    label.innerHTML = `
+                        <input type="radio" name="opt-${q.id}" value="${i}" ${isSelected ? 'checked' : ''} class="mt-1 accent-emerald-600 w-4 h-4">
+                        <span class="text-slate-700 leading-snug">${opt}</span>
+                    `;
+                    label.querySelector('input').addEventListener('change', () => {
+                        answers[q.id] = i;
+                        renderQuestion();
+                    });
+                    container.appendChild(label);
+                });
+            } else if (q.type === 'Pilihan Ganda Kompleks') {
+                const currentArr = Array.isArray(answers[q.id]) ? answers[q.id] : [];
+                q.options.forEach((opt, i) => {
+                    const isSelected = currentArr.includes(i);
+                    const label = document.createElement('label');
+                    label.className = `cbt-option flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer ${isSelected ? 'selected border-emerald-500 bg-emerald-50' : 'border-slate-200 bg-white'}`;
+                    label.innerHTML = `
+                        <input type="checkbox" name="opt-${q.id}" value="${i}" ${isSelected ? 'checked' : ''} class="mt-1 accent-emerald-600 w-4 h-4 rounded">
+                        <span class="text-slate-700 leading-snug">${opt}</span>
+                    `;
+                    label.querySelector('input').addEventListener('change', (e) => {
+                        let updated = Array.isArray(answers[q.id]) ? [...answers[q.id]] : [];
+                        if (e.target.checked) {
+                            if (!updated.includes(i)) updated.push(i);
+                        } else {
+                            updated = updated.filter(item => item !== i);
+                        }
+                        answers[q.id] = updated;
+                        renderQuestion();
+                    });
+                    container.appendChild(label);
+                });
+            } else if (q.type === 'Benar / Salah') {
+                const currentArr = Array.isArray(answers[q.id]) ? answers[q.id] : new Array(q.statements.length).fill(null);
+                const table = document.createElement('table');
+                table.className = 'benar-salah-table w-full text-sm border-collapse rounded-xl overflow-hidden';
+                table.innerHTML = `
+                    <thead class="bg-slate-100 text-slate-700">
+                        <tr>
+                            <th class="p-3 text-left font-bold">Pernyataan</th>
+                            <th class="p-3 text-center font-bold w-20">Benar</th>
+                            <th class="p-3 text-center font-bold w-20">Salah</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                `;
+                const tbody = table.querySelector('tbody');
+                q.statements.forEach((stmt, idx) => {
+                    const tr = document.createElement('tr');
+                    tr.className = 'bg-white hover:bg-slate-50';
+                    tr.innerHTML = `
+                        <td class="p-3 text-slate-700">${stmt}</td>
+                        <td class="p-3 text-center">
+                            <input type="radio" name="bs-${q.id}-${idx}" value="B" ${currentArr[idx] === 'B' ? 'checked' : ''} class="w-4 h-4 accent-emerald-600 cursor-pointer">
+                        </td>
+                        <td class="p-3 text-center">
+                            <input type="radio" name="bs-${q.id}-${idx}" value="S" ${currentArr[idx] === 'S' ? 'checked' : ''} class="w-4 h-4 accent-rose-600 cursor-pointer">
+                        </td>
+                    `;
+                    tr.querySelectorAll('input').forEach(radio => {
+                        radio.addEventListener('change', (e) => {
+                            const updated = Array.isArray(answers[q.id]) ? [...answers[q.id]] : new Array(q.statements.length).fill(null);
+                            updated[idx] = e.target.value;
+                            answers[q.id] = updated;
+                        });
+                    });
+                    tbody.appendChild(tr);
+                });
+                container.appendChild(table);
+            }
+
+            document.getElementById('checkbox-doubtful').checked = Boolean(doubtful[q.id]);
+            document.getElementById('btn-prev').disabled = currentIdx === 0;
+
+            const nextBtn = document.getElementById('btn-next');
+            if (currentIdx === questions.length - 1) {
+                nextBtn.innerHTML = `<span>Selesai</span><i class="fa-solid fa-circle-check"></i>`;
+                nextBtn.className = 'px-5 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition flex items-center gap-2 shadow-sm';
+                nextBtn.onclick = openFinishModal;
+            } else {
+                nextBtn.innerHTML = `<span>Berikutnya</span><i class="fa-solid fa-chevron-right"></i>`;
+                nextBtn.className = 'px-5 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm transition flex items-center gap-2 shadow-sm';
+                nextBtn.onclick = nextQuestion;
+            }
+        }
+
+        function prevQuestion() {
+            if (currentIdx > 0) {
+                currentIdx--;
+                renderQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (currentIdx < questions.length - 1) {
+                currentIdx++;
+                renderQuestion();
+            }
+        }
+
+        function toggleDoubtful() {
+            const q = questions[currentIdx];
+            doubtful[q.id] = document.getElementById('checkbox-doubtful').checked;
+        }
+
+        function setFontSize(size) {
+            const container = document.getElementById('cbt-container');
+            container.classList.remove('font-size-small', 'font-size-normal', 'font-size-large');
+            container.classList.add(`font-size-${size}`);
+
+            document.getElementById('btn-font-s').classList.toggle('text-blue-600', size === 'small');
+            document.getElementById('btn-font-m').classList.toggle('text-blue-600', size === 'normal');
+            document.getElementById('btn-font-l').classList.toggle('text-blue-600', size === 'large');
+        }
+
+        function toggleGridModal() {
+            const modal = document.getElementById('grid-modal');
+            modal.classList.toggle('hidden');
+            if (!modal.classList.contains('hidden')) {
+                const grid = document.getElementById('question-grid');
+                grid.innerHTML = '';
+                questions.forEach((q, idx) => {
+                    const btn = document.createElement('button');
+                    let colorClass = 'bg-slate-100 text-slate-700 border-slate-200';
+                    if (doubtful[q.id]) {
+                        colorClass = 'bg-amber-400 text-white border-amber-500';
+                    } else if (isAnswered(q)) {
+                        colorClass = 'bg-emerald-500 text-white border-emerald-600';
+                    }
+                    const activeRing = idx === currentIdx ? 'ring-2 ring-blue-600 ring-offset-1' : '';
+                    btn.className = `h-10 rounded-lg border font-bold text-sm transition ${colorClass} ${activeRing}`;
+                    btn.textContent = idx + 1;
+                    btn.onclick = () => {
+                        currentIdx = idx;
+                        renderQuestion();
+                        toggleGridModal();
+                    };
+                    grid.appendChild(btn);
+                });
+            }
+        }
+
+        function openInfoModal() {
+            document.getElementById('info-modal').classList.remove('hidden');
+        }
+        function closeInfoModal() {
+            document.getElementById('info-modal').classList.add('hidden');
+        }
+
+        function openScriptModal() {
+            document.getElementById('input-script-url').value = getScriptUrl();
+            refreshScriptStatus();
+            document.getElementById('script-modal').classList.remove('hidden');
+        }
+        function closeScriptModal() {
+            document.getElementById('script-modal').classList.add('hidden');
+        }
+        function saveScriptUrl() {
+            const url = document.getElementById('input-script-url').value.trim();
+            if (!url || !url.includes('script.google.com')) {
+                alert('Masukkan URL Web App Google Apps Script yang valid.');
+                return;
+            }
+            try {
+                localStorage.setItem(SCRIPT_URL_STORAGE_KEY, url);
+            } catch (err) {}
+            refreshScriptStatus();
+            closeScriptModal();
+        }
+        function clearScriptUrl() {
+            try {
+                localStorage.removeItem(SCRIPT_URL_STORAGE_KEY);
+            } catch (err) {}
+            document.getElementById('input-script-url').value = DEFAULT_SCRIPT_URL;
+            refreshScriptStatus();
+        }
+
+        function setSaveStatus(message, tone) {
+            const el = document.getElementById('result-save-status');
+            if (!el) return;
+            const tones = {
+                info: 'text-slate-500 bg-white/70 border-blue-100',
+                loading: 'text-blue-700 bg-blue-50 border-blue-200',
+                success: 'text-emerald-700 bg-emerald-50 border-emerald-200',
+                error: 'text-rose-700 bg-rose-50 border-rose-200'
+            };
+            el.className = `text-xs font-semibold mt-3 px-3 py-2 rounded-xl border ${tones[tone] || tones.info}`;
+            el.innerHTML = message;
+        }
+
+        function sendResultToSheet(payload) {
+            const url = getScriptUrl();
+            if (!url) {
+                return Promise.resolve({ ok: false, reason: 'Web App URL belum diatur.' });
+            }
+
+            return fetch(url, {
+                method: 'POST',
+                mode: 'no-cors',
+                cache: 'no-cache',
+                redirect: 'follow',
+                headers: {
+                    'Content-Type': 'text/plain;charset=utf-8'
+                },
+                body: JSON.stringify(payload)
+            }).then(() => ({ ok: true })).catch((err) => ({
+                ok: false,
+                reason: err && err.message ? err.message : 'Gagal terhubung ke Google Apps Script.'
+            }));
+        }
+
+        function closeTabWarningModal() {
+            document.getElementById('tab-warning-modal').classList.add('hidden');
+        }
+
+        function openFinishModal() {
+            let answeredCount = 0;
+            let doubtfulCount = 0;
+            questions.forEach(q => {
+                if (isAnswered(q)) answeredCount++;
+                if (doubtful[q.id]) doubtfulCount++;
+            });
+            document.getElementById('finish-stat-answered').textContent = `${answeredCount} Soal`;
+            document.getElementById('finish-stat-unanswered').textContent = `${questions.length - answeredCount} Soal`;
+            document.getElementById('finish-stat-doubtful').textContent = `${doubtfulCount} Soal`;
+            document.getElementById('finish-confirm-modal').classList.remove('hidden');
+        }
+
+        function closeFinishModal() {
+            document.getElementById('finish-confirm-modal').classList.add('hidden');
+        }
+
+        function executeSubmitExam() {
+            if (resultSubmitted) return;
+            resultSubmitted = true;
+
+            clearInterval(timerInterval);
+            closeFinishModal();
+            document.getElementById('exam-view').classList.add('hidden');
+            document.getElementById('result-view').classList.remove('hidden');
+
+            let correctCount = 0;
+            questions.forEach(q => {
+                if (isCorrect(q)) correctCount++;
+            });
+            const score = Math.round((correctCount / questions.length) * 100);
+            document.getElementById('result-student-info').textContent = `${studentData.nama} • ${studentData.kelas} • ${studentData.mapel}`;
+            document.getElementById('result-score').textContent = score;
+            document.getElementById('result-detail').textContent = `Benar: ${correctCount} dari ${questions.length} soal`;
+            setSaveStatus('<i class="fa-solid fa-spinner fa-spin mr-1"></i> Mengirim nilai ke Google Sheets...', 'loading');
+
+            const payload = {
+                waktuSelesai: new Date().toLocaleString('id-ID'),
+                nama: studentData.nama || '',
+                kelas: studentData.kelas || '',
+                noAbsen: studentData.noAbsen || '',
+                tanggalLahir: studentData.tanggalLahir || '',
+                mapel: studentData.mapel || '',
+                nilai: score,
+                ringkasan: `Benar ${correctCount}/${questions.length}`
+            };
+
+            sendResultToSheet(payload).then((result) => {
+                if (result.ok) {
+                    setSaveStatus('<i class="fa-solid fa-cloud-arrow-up mr-1"></i> Nilai berhasil dikirim ke Google Sheets.', 'success');
+                } else {
+                    setSaveStatus(`<i class="fa-solid fa-circle-exclamation mr-1"></i> ${result.reason || 'Gagal mengirim nilai ke spreadsheet.'}`, 'error');
+                }
+            });
+        }
+
+        refreshScriptStatus();
+    </script>
+</body>
+</html>
